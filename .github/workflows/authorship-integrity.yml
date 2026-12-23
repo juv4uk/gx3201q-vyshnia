@@ -1,0 +1,94 @@
+# SPDX-License-Identifier: LicenseRef-VOLNOSTI
+name: Authorship integrity
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: read
+
+jobs:
+  authorship-integrity:
+    name: reject machine authorship attribution
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Inspect commit metadata through the read-only GitHub API
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          PR_NUMBER: ${{ github.event.pull_request.number || '' }}
+          PUSH_BEFORE: ${{ github.event.before || '' }}
+          PUSH_AFTER: ${{ github.event.after || '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tmp="$(mktemp)"
+          trap 'rm -f "$tmp"' EXIT
+
+          if [[ "$EVENT_NAME" == "pull_request_target" ]]; then
+            gh api --paginate --slurp \
+              "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/commits?per_page=100" \
+              > "$tmp"
+            jq -s 'add' "$tmp" > "$tmp.flat"
+            mv "$tmp.flat" "$tmp"
+          elif [[ "$PUSH_BEFORE" =~ ^0+$ ]]; then
+            gh api "repos/$GITHUB_REPOSITORY/commits/$PUSH_AFTER" > "$tmp"
+            jq -c '.' "$tmp" > "$tmp.one"
+            mv "$tmp.one" "$tmp"
+            jq -c '.' "$tmp" > "$tmp.array"
+            printf '[%s]\n' "$(cat "$tmp")" > "$tmp.array"
+            mv "$tmp.array" "$tmp"
+          else
+            gh api \
+              "repos/$GITHUB_REPOSITORY/compare/$PUSH_BEFORE...$PUSH_AFTER" \
+              > "$tmp"
+            jq '.commits // []' "$tmp" > "$tmp.list"
+            mv "$tmp.list" "$tmp"
+          fi
+
+          failed=0
+          expected_login="juv4uk"
+          expected_email="85576956+juv4uk@users.noreply.github.com"
+
+          while IFS= read -r commit; do
+            [[ -n "$commit" ]] || continue
+            sha="$(jq -r '.sha // "unknown"' <<< "$commit")"
+            author_login="$(jq -r '.author.login // ""' <<< "$commit")"
+            committer_login="$(jq -r '.committer.login // ""' <<< "$commit")"
+            author_email="$(jq -r '.commit.author.email // ""' <<< "$commit")"
+            committer_email="$(jq -r '.commit.committer.email // ""' <<< "$commit")"
+            author_name="$(jq -r '.commit.author.name // ""' <<< "$commit")"
+            committer_name="$(jq -r '.commit.committer.name // ""' <<< "$commit")"
+            message="$(jq -r '.commit.message // ""' <<< "$commit")"
+
+            if [[ "$author_login" != "$expected_login" || "$author_email" != "$expected_email" ]]; then
+              echo "::error::Commit $sha has non-owner author: account='$author_login', name='$author_name', email='$author_email'"
+              failed=1
+            fi
+            if [[ "$committer_login" != "$expected_login" || "$committer_email" != "$expected_email" ]]; then
+              echo "::error::Commit $sha has non-owner committer: account='$committer_login', name='$committer_name', email='$committer_email'"
+              failed=1
+            fi
+
+            if printf '%s\\n' "$message" | grep -Eiq '^[[:space:]]*Co-[Aa]uthored-[Bb]y:.*(claude|junie|copilot|codex|chatgpt|openai|anthropic|wsm[ -]?agent|sens[ -]?agent|kistochka[ -]?agent|cursor|gemini|devin|aider|cline|windsurf|codeium|roo[ -]?code|tabnine|amazon[ -]?q|github-actions\\[bot\\]|dependabot\\[bot\\]|renovate\\[bot\\]|deepseek|qwen|mistral|grok|agents@[^[:space:]]*\\.invalid)'; then
+              echo "::error::Commit $sha attributes a machine as co-author."
+              failed=1
+            fi
+
+            if printf '%s\\n' "$message" | grep -Eiq '^[[:space:]]*(Generated-by:|Claude-Session:|Codex-Session:|ChatGPT-Session:)'; then
+              echo "::error::Commit $sha contains prohibited machine/session metadata."
+              failed=1
+            fi
+          done < <(jq -c '.[]' "$tmp")
+
+          if ((failed != 0)); then
+            echo "::error::A machine or software tool cannot be an author or co-author. New project commits must use the owner's GitHub identity."
+            exit 1
+          fi
+
+          echo "All inspected commits pass owner authorship integrity."
