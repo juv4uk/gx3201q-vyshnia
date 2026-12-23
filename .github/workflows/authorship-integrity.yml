@@ -75,12 +75,12 @@ jobs:
               failed=1
             fi
 
-            if printf '%s\\n' "$message" | grep -Eiq '^[[:space:]]*Co-[Aa]uthored-[Bb]y:.*(claude|junie|copilot|codex|chatgpt|openai|anthropic|wsm[ -]?agent|sens[ -]?agent|kistochka[ -]?agent|cursor|gemini|devin|aider|cline|windsurf|codeium|roo[ -]?code|tabnine|amazon[ -]?q|github-actions\\[bot\\]|dependabot\\[bot\\]|renovate\\[bot\\]|deepseek|qwen|mistral|grok|agents@[^[:space:]]*\\.invalid)'; then
+            if printf '%s\n' "$message" | grep -Eiq '^[[:space:]]*Co-[Aa]uthored-[Bb]y:.*(claude|junie|copilot|codex|chatgpt|openai|anthropic|wsm[ -]?agent|sens[ -]?agent|kistochka[ -]?agent|cursor|gemini|devin|aider|cline|windsurf|codeium|roo[ -]?code|tabnine|amazon[ -]?q|github-actions\[bot\]|dependabot\[bot\]|renovate\[bot\]|deepseek|qwen|mistral|grok|agents@[^[:space:]]*\.invalid)'; then
               echo "::error::Commit $sha attributes a machine as co-author."
               failed=1
             fi
 
-            if printf '%s\\n' "$message" | grep -Eiq '^[[:space:]]*(Generated-by:|Claude-Session:|Codex-Session:|ChatGPT-Session:)'; then
+            if printf '%s\n' "$message" | grep -Eiq '^[[:space:]]*(Generated-by:|Claude-Session:|Codex-Session:|ChatGPT-Session:)'; then
               echo "::error::Commit $sha contains prohibited machine/session metadata."
               failed=1
             fi
