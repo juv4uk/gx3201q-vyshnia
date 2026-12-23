@@ -2,6 +2,8 @@
 
 **Автор · Author:** [AHAPXICT](https://github.com/juv4uk)
 
+**Автор · Author:** [AHAPXICT](https://github.com/juv4uk)
+
 Як намалювати власне вікно поверх штатного меню приставки uClan Denys H.265 IPTV+, не перепрошиваючи її.
 
 ![Вікно «Вишні», зчитане з пам'яті кадру](docs/vikno.png)
