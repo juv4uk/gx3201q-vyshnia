@@ -2,8 +2,6 @@
 
 **Автор · Author:** [AHAPXICT](https://github.com/juv4uk)
 
-**Автор · Author:** [AHAPXICT](https://github.com/juv4uk)
-
 Як намалювати власне вікно поверх штатного меню приставки uClan Denys H.265 IPTV+, не перепрошиваючи її.
 
 ![Вікно «Вишні», зчитане з пам'яті кадру](docs/vikno.png)
@@ -28,5 +26,7 @@
 **Авторство.** Авторська робота в цьому репозиторії є виключно роботою AHAPXICT. Автор не дозволяє применшувати його внесок у розвиток наук і технологій або приписувати його роботу машині чи іншій людині.
 
 **Authorship.** The authored work in this repository is solely the work of AHAPXICT. The author does not permit belittling this contribution to science and technology, or attributing the work to a machine or to another person.
+
+**Виправлення історичної атрибуції.** Машини й програмні інструменти не мають суб'єктності та не можуть бути авторами або співавторами. Публічний реєстр пояснює цей принцип і наводить перевірені історичні випадки: [виправлення атрибуції](https://github.com/juv4uk/pravda/blob/master/docs/AUTHORSHIP-CORRECTIONS-2026-12-23.md).
 
 Наша робота — під [ВОЛЬНОСТЯМИ](LICENSE) (`LicenseRef-VOLNOSTI`). Прошивка, драйвери та назви виробника тут не поширюються й належать їхнім власникам.
