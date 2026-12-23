@@ -65,6 +65,11 @@ jobs:
             author_name="$(jq -r '.commit.author.name // ""' <<< "$commit")"
             committer_name="$(jq -r '.commit.committer.name // ""' <<< "$commit")"
             message="$(jq -r '.commit.message // ""' <<< "$commit")"
+            # Мітки машини: співавтор, посилання на сесію, рекламний рядок.
+            if grep -Eiq '^[[:space:]]*(co-authored-by:.*((claude|anthropic|manus|junie|copilot|codex|chatgpt|openai|gemini|cursor|devin|aider|windsurf|codeium|opencode|open code|deepseek|qwen|mistral|grok)([^[:alpha:]]|$)|[ -]agent[[:space:]]*<)|(claude|codex|chatgpt|gemini|manus|junie)-session:|[^[:alnum:]]*generated[ -](with|by):?[^[:alnum:]]*(claude|anthropic|manus|junie|copilot|codex|chatgpt|openai|gemini|cursor|devin|aider|windsurf|codeium|opencode|open code|deepseek|qwen|mistral|grok)([^[:alnum:]]|$))' <<< "$message"; then
+              echo "::error::Коміт $sha має мітку машини в повідомленні."
+              failed=1
+            fi
 
             if [[ "$author_login" != "$expected_login" || "$author_email" != "$expected_email" ]]; then
               echo "::error::Commit $sha has non-owner author: account='$author_login', name='$author_name', email='$author_email'"
