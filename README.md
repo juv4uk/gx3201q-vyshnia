@@ -13,7 +13,8 @@
 - `src/fbdump.c` — читає пам'ять графіки у stdout;
 - `src/vyshnia_draw.c` — малює вікно на 60 секунд і відновлює пікселі;
 - [docs/ekran.md](docs/ekran.md) — де лежить кадр і як зібрати програми;
-- [docs/gxav.md](docs/gxav.md) — що відомо про драйвер `/dev/gxav0`.
+- [docs/gxav.md](docs/gxav.md) — що відомо про драйвер `/dev/gxav0`;
+- [docs/kompilyator.md](docs/kompilyator.md) — чого Вишня вимагає від компілятора.
 
 ## Увага
 
